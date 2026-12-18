@@ -369,6 +369,11 @@
       transition: var(--transition);
     }
 
+    .select option {
+      background: var(--base-100);
+      color: var(--base-content);
+    }
+
     .search-box .input {
       padding-left: 40px;
     }
@@ -561,7 +566,7 @@
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.55);
+      background: rgba(2, 6, 23, 0.58);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       display: none;
@@ -582,6 +587,7 @@
       max-width: 960px;
       max-height: 92vh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: var(--radius-lg);
       padding: 20px;
       position: relative;
@@ -591,19 +597,35 @@
     }
 
     .modal-header {
+      position: sticky;
+      top: -20px;
+      z-index: 5;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      margin: -20px -20px 0;
+      padding: 16px 20px 14px;
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid var(--glass-border);
-      padding-bottom: 12px;
     }
 
     .modal-header h2 {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+    }
+
+    .modal-header h2 span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .detail-hero {
@@ -678,28 +700,37 @@
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       font-size: 0.86rem;
+      line-height: 1.45;
     }
 
-    /* ── THEME GALLERY ── */
+    .guide-item strong {
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    /* ── THEME GALLERY (MOBILE-FRIENDLY UX) ── */
     .theme-gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
       gap: 10px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 4px;
     }
 
     .theme-card {
-      border-radius: 13px;
-      padding: 8px;
+      border-radius: 14px;
+      padding: 9px;
       cursor: pointer;
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
       transition: var(--transition);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      min-height: 68px;
+      justify-content: space-between;
     }
 
     .theme-card:hover {
@@ -707,16 +738,21 @@
       background: var(--glass-bg-strong);
     }
 
+    .theme-card:active {
+      transform: scale(0.97);
+    }
+
     .theme-card.active {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px var(--primary);
+      background: var(--glass-bg-strong);
     }
 
     .swatch-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      height: 18px;
-      border-radius: 6px;
+      height: 20px;
+      border-radius: 7px;
       overflow: hidden;
     }
 
@@ -732,6 +768,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
     }
 
     .theme-label .check {
@@ -749,6 +786,32 @@
       gap: 10px;
     }
 
+    @media (max-width: 540px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-sheet {
+        max-height: 88vh;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        padding: 16px 16px 26px;
+      }
+      .modal-header {
+        top: -16px;
+        margin: -16px -16px 0;
+        padding: 14px 16px 12px;
+        border-radius: 0;
+      }
+      .theme-gallery {
+        grid-template-columns: repeat(3, 1fr);
+        max-height: 260px;
+      }
+      .custom-colors-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .color-slot {
       display: flex;
       align-items: center;
@@ -763,12 +826,13 @@
     }
 
     .color-slot input[type="color"] {
-      width: 34px;
-      height: 28px;
+      width: 36px;
+      height: 30px;
       border: none;
       border-radius: 8px;
       cursor: pointer;
       background: transparent;
+      flex-shrink: 0;
     }
 
     /* ── TOAST ── */
@@ -855,7 +919,7 @@
       </div>
     </header>
 
-    <!-- Realtime Greeting Card (12-Hour Format & Date Support) -->
+    <!-- Realtime Greeting Card (12-Hour Format & Date) -->
     <section class="greeting-card glass" id="greetingCard" aria-live="polite">
       <div class="greeting-left">
         <div class="greeting-icon-wrap">
@@ -930,8 +994,8 @@
         </select>
 
         <select id="proxySelect" class="select" title="API Fetch Mode">
-          <option value="auto">Auto (Direct → r.jina.ai)</option>
-          <option value="direct">Direct API</option>
+          <option value="auto">Auto (accel.li → yts.gg → r.jina.ai)</option>
+          <option value="direct">Direct API (accel.li + yts.gg fallback)</option>
           <option value="jina">Via r.jina.ai Reader</option>
         </select>
       </div>
@@ -1072,9 +1136,12 @@
         if (dateEl && dateEl.textContent !== dateStr) dateEl.textContent = dateStr;
       }
 
-      // ── API & TRACKERS CONFIG ──
+      // ── API & TRACKERS CONFIG (PRIMARY + LEGACY yts.gg FALLBACK) ──
       const API_BASE = 'https://movies-api.accel.li/api/v2';
+      const LEGACY_API_BASE = 'https://yts.gg/api/v2';
+      const API_BASES = [API_BASE, LEGACY_API_BASE];
       const JINA_READER = 'https://r.jina.ai/';
+      const FETCH_CACHE = new Map();
       const TRACKERS = [
         'udp://tracker.opentrackr.org:1337/announce',
         'udp://tracker.torrent.eu.org:451/announce',
@@ -1187,6 +1254,7 @@
       function applyGlassSurface(base100Hex) {
         const root = document.documentElement;
         const isDarkSurface = luminance(base100Hex) < 0.5;
+        root.style.colorScheme = isDarkSurface ? 'dark' : 'light';
         if (isDarkSurface) {
           root.style.setProperty('--glass-bg', 'rgba(15, 23, 42, 0.46)');
           root.style.setProperty('--glass-bg-strong', 'rgba(15, 23, 42, 0.72)');
@@ -1372,7 +1440,7 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
-      // ── API FETCHER (DIRECT + r.jina.ai FALLBACK) ──
+      // ── API FETCHER (accel.li → yts.gg → r.jina.ai) ──
       function setStatus(text, type = 'ok') {
         document.getElementById('statusText').textContent = text;
         const dot = document.getElementById('statusDot');
@@ -1390,43 +1458,107 @@
         throw new Error('Could not parse JSON from r.jina.ai response');
       }
 
+      function fetchWithTimeout(url, options = {}, timeoutMs = 9000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+      }
+
+      function normalizeParentalGuides(data) {
+        if (!data) return [];
+        let list = [];
+        if (Array.isArray(data)) {
+          list = data;
+        } else if (Array.isArray(data.parental_guides)) {
+          list = data.parental_guides;
+        } else if (data.data && Array.isArray(data.data.parental_guides)) {
+          list = data.data.parental_guides;
+        } else if (data.data && Array.isArray(data.data.guides)) {
+          list = data.data.guides;
+        } else if (data.data && Array.isArray(data.data.parental_guide)) {
+          list = data.data.parental_guide;
+        }
+        return list
+          .map((g) => ({
+            type: (g && (g.type || g.category || g.name || 'Guide')).trim(),
+            text: (g && (g.text || g.description || g.summary || g.content || '')).trim()
+          }))
+          .filter((g) => g.text.length > 0);
+      }
+
+      function normalizeSuggestions(data) {
+        if (!data) return [];
+        if (Array.isArray(data.movies)) return data.movies;
+        if (data.data && Array.isArray(data.data.movies)) return data.data.movies;
+        if (data.data && Array.isArray(data.data.movie_suggestions)) return data.data.movie_suggestions;
+        return [];
+      }
+
       async function fetchYTS(endpoint, params = {}) {
         const qs = new URLSearchParams(params).toString();
-        const url = `${API_BASE}/${endpoint}${qs ? '?' + qs : ''}`;
         const mode = document.getElementById('proxySelect').value;
+        const cacheKey = `${mode}|${endpoint}|${qs}`;
+        const cached = FETCH_CACHE.get(cacheKey);
+        if (cached && Date.now() - cached.ts < 120000) {
+          return cached.data;
+        }
 
-        const tryDirect = async () => {
-          const res = await fetch(url, { mode: 'cors' });
+        const urls = API_BASES.map((base) => `${base}/${endpoint}${qs ? '?' + qs : ''}`);
+
+        const tryDirectUrl = async (url, label) => {
+          const res = await fetchWithTimeout(url, { mode: 'cors' }, 8500);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json();
+          const data = await res.json();
+          return { data, label };
         };
 
-        const tryJina = async () => {
-          const res = await fetch(`${JINA_READER}${url}`, {
+        const tryJinaUrl = async (url, label) => {
+          const res = await fetchWithTimeout(`${JINA_READER}${url}`, {
             headers: { 'Accept': 'application/json' }
-          });
+          }, 12000);
           if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
           const text = await res.text();
-          return parseJsonFromJina(text);
+          return { data: parseJsonFromJina(text), label };
         };
+
+        let result = null;
 
         if (mode === 'direct') {
           setStatus('Direct API • movies-api.accel.li', 'ok');
-          return tryDirect();
-        }
-        if (mode === 'jina') {
-          setStatus('Reader Proxy • r.jina.ai', 'warn');
-          return tryJina();
+          try {
+            result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)');
+          } catch (_) {
+            setStatus('Fallback • Legacy yts.gg API', 'warn');
+            result = await tryDirectUrl(urls[1], 'Fallback • Legacy yts.gg');
+          }
+        } else if (mode === 'jina') {
+          setStatus('Reader Proxy • r.jina.ai (accel.li)', 'warn');
+          try {
+            result = await tryJinaUrl(urls[0], 'Reader • r.jina.ai (accel.li)');
+          } catch (_) {
+            result = await tryJinaUrl(urls[1], 'Reader • r.jina.ai (yts.gg)');
+          }
+        } else {
+          try {
+            result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)');
+          } catch (_) {
+            try {
+              setStatus('Fallback • Legacy yts.gg API', 'warn');
+              result = await tryDirectUrl(urls[1], 'Fallback • Legacy yts.gg');
+            } catch (__) {
+              setStatus('Fallback • r.jina.ai Reader', 'warn');
+              try {
+                result = await tryJinaUrl(urls[0], 'Fallback • r.jina.ai (accel.li)');
+              } catch (___) {
+                result = await tryJinaUrl(urls[1], 'Fallback • r.jina.ai (yts.gg)');
+              }
+            }
+          }
         }
 
-        try {
-          const data = await tryDirect();
-          setStatus('Live • Direct API (accel.li)', 'ok');
-          return data;
-        } catch (err) {
-          setStatus('Fallback • r.jina.ai Reader', 'warn');
-          return tryJina();
-        }
+        setStatus(result.label, result.label.includes('Live') ? 'ok' : 'warn');
+        FETCH_CACHE.set(cacheKey, { ts: Date.now(), data: result.data });
+        return result.data;
       }
 
       // ── MAGNET LINK BUILDER ──
@@ -1510,6 +1642,7 @@
         const container = document.getElementById('moviesContainer');
         const grid = document.createElement('div');
         grid.className = 'movie-grid';
+        const fragment = document.createDocumentFragment();
 
         movies.forEach((m) => {
           const topQuality = (m.torrents && m.torrents[0] && m.torrents[0].quality) ? m.torrents[0].quality : 'HD';
@@ -1517,7 +1650,7 @@
           card.className = 'movie-card glass';
           card.innerHTML = `
             <div class="poster-wrap">
-              <img src="${m.medium_cover_image || m.large_cover_image}" alt="${m.title}" loading="lazy" />
+              <img src="${m.medium_cover_image || m.large_cover_image}" alt="${m.title}" loading="lazy" decoding="async" />
               <span class="rating-badge"><i class="fa-solid fa-star"></i> ${m.rating || 'N/A'}</span>
               <span class="quality-badge">${topQuality}</span>
             </div>
@@ -1530,11 +1663,22 @@
             </div>
           `;
           card.addEventListener('click', () => openMovieDetails(m.id, m.title));
-          grid.appendChild(card);
+          fragment.appendChild(card);
         });
 
+        grid.appendChild(fragment);
         container.innerHTML = '';
         container.appendChild(grid);
+      }
+
+      // ── ESCAPE HTML HELPER FOR SAFE PARENTAL GUIDES ──
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       // ── MOVIE DETAILS, SUGGESTIONS & PARENTAL GUIDES ──
@@ -1543,7 +1687,12 @@
         const body = document.getElementById('movieDetailBody');
         document.getElementById('detailModalTitle').textContent = fallbackTitle || 'Movie Details';
         modal.classList.add('open');
-        body.innerHTML = `<div class="state-box"><div class="spinner"></div><div>Loading movie details...</div></div>`;
+        body.innerHTML = `
+          <div class="state-box">
+            <div class="spinner"></div>
+            <div>Loading movie details...</div>
+          </div>
+        `;
 
         try {
           const [detailRes, suggRes, guideRes] = await Promise.allSettled([
@@ -1552,19 +1701,19 @@
             fetchYTS('movie_parental_guides.json', { movie_id: movieId })
           ]);
 
-          const movie = detailRes.status === 'fulfilled' && detailRes.value.data ? detailRes.value.data.movie : null;
+          const movie = detailRes.status === 'fulfilled' && detailRes.value && detailRes.value.data ? detailRes.value.data.movie : null;
           if (!movie) throw new Error('Movie details unavailable');
 
           document.getElementById('detailModalTitle').textContent = `${movie.title} (${movie.year || ''})`;
 
-          const genresHtml = (movie.genres || []).map((g) => `<span class="tag">${g}</span>`).join('');
+          const genresHtml = (movie.genres || []).map((g) => `<span class="tag">${escapeHtml(g)}</span>`).join('');
           const torrentsHtml = (movie.torrents || []).map((t) => {
             const magnet = buildMagnetLink(t.hash, `${movie.title} ${t.quality}`);
             return `
               <div class="torrent-card glass">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <strong><i class="fa-solid fa-compact-disc"></i> ${t.quality} (${t.type})</strong>
-                  <span class="tag">${t.size}</span>
+                  <strong><i class="fa-solid fa-compact-disc"></i> ${escapeHtml(t.quality)} (${escapeHtml(t.type)})</strong>
+                  <span class="tag">${escapeHtml(t.size)}</span>
                 </div>
                 <div style="font-size:0.78rem; opacity:0.8;">
                   <i class="fa-solid fa-arrow-up"></i> Seeds: ${t.seeds} &nbsp;•&nbsp;
@@ -1579,41 +1728,46 @@
             `;
           }).join('');
 
-          const suggestions = suggRes.status === 'fulfilled' && suggRes.value.data && suggRes.value.data.movies ? suggRes.value.data.movies : [];
+          const suggestions = suggRes.status === 'fulfilled' ? normalizeSuggestions(suggRes.value) : [];
           const suggHtml = suggestions.length
-            ? `<div><h3 style="margin-bottom:8px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Suggestions</h3>
-               <div class="suggestions-row">
-                 ${suggestions.map((s) => `
-                   <div class="movie-card glass sugg-card" data-id="${s.id}" data-title="${s.title}">
-                     <div class="poster-wrap"><img src="${s.medium_cover_image}" alt="${s.title}" loading="lazy" /></div>
-                     <div class="card-info"><div class="card-title" style="font-size:0.8rem;">${s.title}</div></div>
-                   </div>
-                 `).join('')}
-               </div></div>`
+            ? `<div>
+                 <h3 style="margin-bottom:8px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Movie Suggestions</h3>
+                 <div class="suggestions-row">
+                   ${suggestions.map((s) => `
+                     <div class="movie-card glass sugg-card" data-id="${s.id}" data-title="${escapeHtml(s.title)}">
+                       <div class="poster-wrap"><img src="${s.medium_cover_image}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" /></div>
+                       <div class="card-info"><div class="card-title" style="font-size:0.8rem;">${escapeHtml(s.title)}</div></div>
+                     </div>
+                   `).join('')}
+                 </div>
+               </div>`
             : '';
 
-          const guides = guideRes.status === 'fulfilled' && guideRes.value.data && guideRes.value.data.parental_guides ? guideRes.value.data.parental_guides : [];
-          const guideHtml = guides.length
-            ? `<div><h3 style="margin-bottom:8px;"><i class="fa-solid fa-shield-halved"></i> Parental Guides</h3>
-               <div class="guide-list">
-                 ${guides.map((g) => `<div class="guide-item"><strong>${g.type}:</strong> ${g.text}</div>`).join('')}
-               </div></div>`
-            : '';
+          const guides = guideRes.status === 'fulfilled' ? normalizeParentalGuides(guideRes.value) : [];
+          const guideHtml = `<div>
+               <h3 style="margin-bottom:8px;"><i class="fa-solid fa-shield-halved"></i> Movie Parental Guides</h3>
+               ${guides.length
+                 ? `<div class="guide-list">
+                      ${guides.map((g) => `<div class="guide-item"><strong>${escapeHtml(g.type)}:</strong> ${escapeHtml(g.text)}</div>`).join('')}
+                    </div>`
+                 : `<div class="guide-item" style="opacity:0.75;">No parental guide entries available for this title.</div>`
+               }
+             </div>`;
 
           body.innerHTML = `
             <div class="detail-hero">
-              <img class="detail-poster" src="${movie.large_cover_image || movie.medium_cover_image}" alt="${movie.title}" />
+              <img class="detail-poster" src="${movie.large_cover_image || movie.medium_cover_image}" alt="${escapeHtml(movie.title)}" decoding="async" />
               <div>
-                <h3 style="font-size:1.35rem; margin-bottom:6px;">${movie.title_long || movie.title}</h3>
+                <h3 style="font-size:1.35rem; margin-bottom:6px;">${escapeHtml(movie.title_long || movie.title)}</h3>
                 <div class="tag-row">
                   <span class="tag"><i class="fa-solid fa-star" style="color:#facc15;"></i> ${movie.rating}/10</span>
                   <span class="tag"><i class="fa-regular fa-clock"></i> ${movie.runtime || 0} min</span>
                   <span class="tag"><i class="fa-solid fa-heart" style="color:#fb7185;"></i> ${movie.like_count || 0}</span>
-                  ${movie.language ? `<span class="tag"><i class="fa-solid fa-language"></i> ${movie.language.toUpperCase()}</span>` : ''}
+                  ${movie.language ? `<span class="tag"><i class="fa-solid fa-language"></i> ${escapeHtml(movie.language.toUpperCase())}</span>` : ''}
                   ${genresHtml}
                 </div>
                 <p style="line-height:1.55; opacity:0.9; font-size:0.94rem; margin:12px 0;">
-                  ${movie.description_full || movie.synopsis || 'No description available.'}
+                  ${escapeHtml(movie.description_full || movie.synopsis || 'No description available.')}
                 </p>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
                   ${movie.yt_trailer_code ? `<a class="btn btn-accent" href="https://www.youtube.com/watch?v=${movie.yt_trailer_code}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Trailer</a>` : ''}
@@ -1647,7 +1801,7 @@
             c.addEventListener('click', () => openMovieDetails(c.dataset.id, c.dataset.title));
           });
         } catch (err) {
-          body.innerHTML = `<div class="state-box"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; font-size:2rem;"></i><p>${err.message}</p></div>`;
+          body.innerHTML = `<div class="state-box"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; font-size:2rem;"></i><p>${escapeHtml(err.message)}</p></div>`;
         }
       }
 
