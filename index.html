@@ -12,9 +12,9 @@
       --secondary: #7b92b2;
       --accent: #67cba0;
       --neutral: #181a2a;
-      --base-100: #f4f6fb;
-      --base-200: #e8ecf4;
-      --base-300: #dce2ee;
+      --base-100: #ffffff;
+      --base-200: #f2f2f2;
+      --base-300: #e6e6e6;
       --base-content: #181a2a;
 
       --glass-bg: rgba(255, 255, 255, 0.42);
@@ -42,6 +42,10 @@
       background-color: var(--base-100);
       overflow-x: hidden;
       transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden;
     }
 
     /* ── LIQUID MESH BACKGROUND ── */
@@ -238,9 +242,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
 
-    .clock-pill i {
-      color: var(--primary);
-    }
+    .clock-pill i { color: var(--primary); }
 
     .date-pill {
       display: inline-flex;
@@ -255,18 +257,11 @@
       opacity: 0.92;
     }
 
-    .date-pill i {
-      color: var(--accent);
-    }
+    .date-pill i { color: var(--accent); }
 
     @media (max-width: 600px) {
-      .greeting-card {
-        padding: 14px 16px;
-      }
-      .greeting-right {
-        width: 100%;
-        justify-content: space-between;
-      }
+      .greeting-card { padding: 14px 16px; }
+      .greeting-right { width: 100%; justify-content: space-between; }
       .clock-pill, .date-pill {
         flex: 1 1 auto;
         justify-content: center;
@@ -294,13 +289,18 @@
       white-space: nowrap;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       transform: translateY(-2px);
       background: var(--glass-bg-strong);
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: translateY(0) scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -310,7 +310,7 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       background: var(--primary);
       filter: brightness(1.08);
     }
@@ -374,9 +374,7 @@
       color: var(--base-content);
     }
 
-    .search-box .input {
-      padding-left: 40px;
-    }
+    .search-box .input { padding-left: 40px; }
 
     .input:focus, .select:focus {
       border-color: var(--primary);
@@ -452,6 +450,11 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
     }
 
+    .movie-card.loading-click {
+      outline: 2px solid var(--primary);
+      transform: scale(0.97);
+    }
+
     .poster-wrap {
       position: relative;
       aspect-ratio: 2 / 3;
@@ -467,9 +470,7 @@
       transition: transform 0.45s ease;
     }
 
-    .movie-card:hover .poster-wrap img {
-      transform: scale(1.06);
-    }
+    .movie-card:hover .poster-wrap img { transform: scale(1.06); }
 
     .rating-badge {
       position: absolute;
@@ -538,21 +539,31 @@
       margin-top: 28px;
     }
 
-    /* ── LOADING / EMPTY ── */
+    /* ── CENTERED LOADING / EMPTY STATE ── */
+    #moviesContainer {
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     .state-box {
+      width: 100%;
+      min-height: 260px;
       border-radius: var(--radius-lg);
       padding: 48px 20px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 12px;
-      margin-top: 16px;
+      margin: 0 auto;
     }
 
     .spinner {
-      width: 42px;
-      height: 42px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 4px solid rgba(125, 125, 125, 0.25);
       border-top-color: var(--primary);
@@ -561,12 +572,61 @@
 
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* ── MODALS (MOVIE DETAILS & THEME SETTINGS) ── */
+    /* ── FIXED CENTER MOVIE LOADER (ALWAYS DEAD-CENTER ON CLICK) ── */
+    .center-loader-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .center-loader-overlay.active {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .center-loader-card {
+      pointer-events: auto;
+      min-width: min(290px, 88vw);
+      padding: 24px 28px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    }
+
+    .center-loader-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .center-loader-sub {
+      font-size: 0.8rem;
+      opacity: 0.78;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── MODALS (BASE & THEME STUDIO) ── */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(2, 6, 23, 0.58);
+      background: rgba(2, 6, 23, 0.62);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       display: none;
@@ -585,37 +645,38 @@
     .modal-sheet {
       width: 100%;
       max-width: 960px;
-      max-height: 92vh;
+      max-height: 92dvh;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 0 20px 24px;
       position: relative;
       display: flex;
       flex-direction: column;
       gap: 18px;
     }
 
+    /* Solid sticky header so scrolled content never bleeds through */
     .modal-header {
       position: sticky;
-      top: -20px;
-      z-index: 5;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      margin: -20px -20px 0;
-      padding: 16px 20px 14px;
-      border-top-left-radius: var(--radius-lg);
-      border-top-right-radius: var(--radius-lg);
+      top: 0;
+      z-index: 20;
+      background: var(--base-100);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      margin: 0 -20px;
+      padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       border-bottom: 1px solid var(--glass-border);
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
     }
 
     .modal-header h2 {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -628,6 +689,29 @@
       white-space: nowrap;
     }
 
+    /* ── FULL-SIZE MOVIE DETAILS MODAL ── */
+    #movieModal {
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    #movieModal .modal-sheet {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+      padding: 0 16px 32px;
+    }
+
+    #movieModal .modal-header {
+      margin: 0 -16px;
+      padding: 14px 16px;
+      border-radius: 0;
+    }
+
     .detail-hero {
       display: grid;
       grid-template-columns: 1fr;
@@ -635,9 +719,7 @@
     }
 
     @media (min-width: 680px) {
-      .detail-hero {
-        grid-template-columns: 240px 1fr;
-      }
+      .detail-hero { grid-template-columns: 240px 1fr; }
     }
 
     .detail-poster {
@@ -683,16 +765,42 @@
       flex-wrap: wrap;
     }
 
+    /* Balanced 2x2 grid for Movie Suggestions on mobile, 4-across on desktop */
     .suggestions-row {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .guide-list {
-      display: grid;
-      gap: 8px;
+    @media (min-width: 768px) {
+      #movieModal {
+        padding: 20px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #movieModal .modal-sheet {
+        max-width: 1080px;
+        height: auto;
+        max-height: 92dvh;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--glass-border);
+        padding: 0 24px 28px;
+      }
+
+      #movieModal .modal-header {
+        margin: 0 -24px;
+        padding: 16px 24px;
+        border-top-left-radius: var(--radius-lg);
+        border-top-right-radius: var(--radius-lg);
+      }
+
+      .suggestions-row {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
+
+    .guide-list { display: grid; gap: 8px; }
 
     .guide-item {
       padding: 10px 12px;
@@ -708,12 +816,47 @@
       margin-right: 4px;
     }
 
-    /* ── THEME GALLERY (MOBILE-FRIENDLY UX) ── */
+    /* ── THEME STUDIO UI (71 PALETTES) ── */
+    .theme-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .theme-filter-group {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .theme-filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--base-content);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .theme-filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
     .theme-gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 10px;
-      max-height: 310px;
+      max-height: 315px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       padding: 4px;
@@ -729,18 +872,12 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      min-height: 68px;
+      min-height: 74px;
       justify-content: space-between;
     }
 
-    .theme-card:hover {
-      transform: translateY(-2px);
-      background: var(--glass-bg-strong);
-    }
-
-    .theme-card:active {
-      transform: scale(0.97);
-    }
+    .theme-card:hover { transform: translateY(-2px); background: var(--glass-bg-strong); }
+    .theme-card:active { transform: scale(0.97); }
 
     .theme-card.active {
       border-color: var(--primary);
@@ -756,13 +893,10 @@
       overflow: hidden;
     }
 
-    .swatch-strip span {
-      display: block;
-      height: 100%;
-    }
+    .swatch-strip span { display: block; height: 100%; }
 
     .theme-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: capitalize;
       display: flex;
@@ -771,45 +905,38 @@
       gap: 4px;
     }
 
-    .theme-label .check {
-      display: none;
-      color: var(--primary);
+    .theme-tone-badge {
+      font-size: 0.64rem;
+      opacity: 0.72;
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
-    .theme-card.active .theme-label .check {
-      display: inline;
-    }
+    .theme-label .check { display: none; color: var(--primary); }
+    .theme-card.active .theme-label .check { display: inline; }
 
     .custom-colors-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 10px;
     }
 
+    /* Mobile bottom-sheet style ONLY for Theme Studio, keeping Movie modal full-screen */
     @media (max-width: 540px) {
-      .modal-backdrop {
-        align-items: flex-end;
-        padding: 0;
-      }
-      .modal-sheet {
-        max-height: 88vh;
+      #themeModal { align-items: flex-end; padding: 0; }
+      #themeModal .modal-sheet {
+        max-height: 88dvh;
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
-        padding: 16px 16px 26px;
+        padding: 0 16px 26px;
       }
-      .modal-header {
-        top: -16px;
-        margin: -16px -16px 0;
+      #themeModal .modal-header {
+        margin: 0 -16px;
         padding: 14px 16px 12px;
         border-radius: 0;
       }
-      .theme-gallery {
-        grid-template-columns: repeat(3, 1fr);
-        max-height: 260px;
-      }
-      .custom-colors-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .theme-gallery { grid-template-columns: repeat(3, 1fr); max-height: 260px; }
+      .custom-colors-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .color-slot {
@@ -821,8 +948,17 @@
       border-radius: 12px;
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
+    }
+
+    .color-slot-meta { display: flex; flex-direction: column; min-width: 0; }
+    .color-slot-hint {
+      font-size: 0.67rem;
+      opacity: 0.68;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .color-slot input[type="color"] {
@@ -892,9 +1028,7 @@
       cursor: pointer;
     }
 
-    .bottom-nav button i {
-      font-size: 1.05rem;
-    }
+    .bottom-nav button i { font-size: 1.05rem; }
   </style>
 </head>
 <body>
@@ -1028,12 +1162,21 @@
     <button id="navThemeBtn"><i class="fa-solid fa-palette"></i><span>Themes</span></button>
   </nav>
 
-  <!-- Movie Details Modal -->
+  <!-- Fixed Center Loading Overlay for Movie Clicks -->
+  <div class="center-loader-overlay" id="centerMovieLoader" role="status" aria-live="assertive">
+    <div class="center-loader-card glass-strong">
+      <div class="spinner"></div>
+      <div class="center-loader-title">Loading Movie...</div>
+      <div class="center-loader-sub" id="centerLoaderTitle">Fetching details, torrents &amp; guides</div>
+    </div>
+  </div>
+
+  <!-- Movie Details Modal (Full Display Size) -->
   <div class="modal-backdrop" id="movieModal">
     <div class="modal-sheet glass-strong">
       <div class="modal-header">
         <h2><i class="fa-solid fa-film"></i> <span id="detailModalTitle">Movie Details</span></h2>
-        <button class="btn btn-icon" id="closeMovieModal"><i class="fa-solid fa-xmark"></i></button>
+        <button class="btn btn-icon" id="closeMovieModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="movieDetailBody"></div>
     </div>
@@ -1046,26 +1189,33 @@
         <h2><i class="fa-solid fa-palette"></i> Theme Studio</h2>
         <div style="display:flex; gap:8px;">
           <button class="btn" id="resetThemeBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
-          <button class="btn btn-icon" id="closeThemeModal"><i class="fa-solid fa-xmark"></i></button>
+          <button class="btn btn-icon" id="closeThemeModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
 
       <div>
-        <h3 style="margin-bottom:8px; font-size:0.95rem;"><i class="fa-solid fa-swatchbook"></i> Theme Gallery</h3>
+        <div class="theme-toolbar">
+          <h3 style="font-size:0.95rem;"><i class="fa-solid fa-swatchbook"></i> Theme Gallery <span id="themeCountBadge" style="opacity:0.7; font-weight:600;">(71)</span></h3>
+          <div class="theme-filter-group" role="tablist" aria-label="Filter themes by tone">
+            <button type="button" class="theme-filter-btn active" data-tone="all">All</button>
+            <button type="button" class="theme-filter-btn" data-tone="light">Light</button>
+            <button type="button" class="theme-filter-btn" data-tone="dark">Dark</button>
+          </div>
+        </div>
         <div class="theme-gallery" id="themeGallery"></div>
       </div>
 
       <div>
         <h3 style="margin-bottom:8px; font-size:0.95rem;"><i class="fa-solid fa-eyedropper"></i> Custom Colors</h3>
         <div class="custom-colors-grid">
-          <div class="color-slot"><span>Primary</span><input type="color" id="customPrimary" value="#4b6bfb" /></div>
-          <div class="color-slot"><span>Secondary</span><input type="color" id="customSecondary" value="#7b92b2" /></div>
-          <div class="color-slot"><span>Accent</span><input type="color" id="customAccent" value="#67cba0" /></div>
-          <div class="color-slot"><span>Neutral</span><input type="color" id="customNeutral" value="#181a2a" /></div>
-          <div class="color-slot"><span>Base 100</span><input type="color" id="customBase100" value="#ffffff" /></div>
-          <div class="color-slot"><span>Base 200</span><input type="color" id="customBase200" value="#f2f2f2" /></div>
-          <div class="color-slot"><span>Base 300</span><input type="color" id="customBase300" value="#e6e6e6" /></div>
-          <div class="color-slot"><span>Base Content</span><input type="color" id="customBaseContent" value="#181a2a" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Primary</span><span class="color-slot-hint">Brand accent &amp; active controls</span></div><input type="color" id="customPrimary" value="#4b6bfb" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Secondary</span><span class="color-slot-hint">Supporting accent &amp; highlights</span></div><input type="color" id="customSecondary" value="#7b92b2" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Accent</span><span class="color-slot-hint">Badges, live indicators &amp; callouts</span></div><input type="color" id="customAccent" value="#67cba0" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Neutral</span><span class="color-slot-hint">Structural dark/neutral anchor</span></div><input type="color" id="customNeutral" value="#181a2a" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Base 100</span><span class="color-slot-hint">Primary background &amp; cards</span></div><input type="color" id="customBase100" value="#ffffff" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Base 200</span><span class="color-slot-hint">Elevated surface &amp; chips</span></div><input type="color" id="customBase200" value="#f2f2f2" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Base 300</span><span class="color-slot-hint">Hover &amp; inset surface</span></div><input type="color" id="customBase300" value="#e6e6e6" /></div>
+          <div class="color-slot"><div class="color-slot-meta"><span>Base Content</span><span class="color-slot-hint">Main foreground ink color</span></div><input type="color" id="customBaseContent" value="#181a2a" /></div>
         </div>
       </div>
     </div>
@@ -1155,44 +1305,41 @@
         'https://tracker.pmman.tech:443/announce'
       ];
 
-      // ── THEME SYSTEM ──
-      const THEME_SWATCHES = {
-        corporate: ['#4b6bfb', '#7b92b2', '#67cba0', '#181a2a'],
-        cupcake: ['#65c3c8', '#ef9fbc', '#eeaf3a', '#291334'],
-        bumblebee: ['#e0a82e', '#f9d72f', '#181830', '#181830'],
-        emerald: ['#66cc8a', '#377cfb', '#ea5234', '#333c4d'],
-        synthwave: ['#e779c1', '#58c7f3', '#f3cc30', '#20134e'],
-        retro: ['#ef9995', '#a4cbb4', '#ebdc99', '#7d7259'],
-        cyberpunk: ['#ff7598', '#75d1f0', '#c07eec', '#423f00'],
-        valentine: ['#e96d7b', '#a991f7', '#88dbdd', '#af4670'],
-        halloween: ['#f28c18', '#6d3a9c', '#51a800', '#1b1d1d'],
-        garden: ['#5c7f67', '#ecf4e7', '#fae5e5', '#5d5656'],
-        forest: ['#1eb854', '#1fd65f', '#d99330', '#110e0e'],
-        aqua: ['#09ecf3', '#966fb3', '#ffe999', '#3b8ea5'],
-        lofi: ['#808080', '#4d4d4d', '#1a1a1a', '#000000'],
-        pastel: ['#d1c1d7', '#f6cbd1', '#b4e9d6', '#70acc7'],
-        fantasy: ['#6e0b75', '#007ebd', '#f8860d', '#1f2937'],
-        wireframe: ['#b8b8b8', '#b8b8b8', '#b8b8b8', '#ebebeb'],
-        black: ['#333333', '#333333', '#333333', '#141414'],
-        luxury: ['#ffffff', '#152747', '#513448', '#331800'],
-        dracula: ['#ff79c6', '#bd93f9', '#ffb86c', '#414558'],
-        cmyk: ['#45aeee', '#e8488a', '#fff232', '#1a1a1a'],
-        autumn: ['#8c0327', '#d85251', '#d59b6a', '#826a5c'],
-        business: ['#1c4e80', '#7c909a', '#ea6947', '#23282e'],
-        acid: ['#ff00ff', '#ff7f00', '#c4ff00', '#150f82'],
-        lemonade: ['#519903', '#e9e92e', '#f7f9ca', '#191a3f'],
-        night: ['#38bdf8', '#818cf8', '#f472b6', '#1e293b'],
-        coffee: ['#db924b', '#263e3f', '#10576d', '#120c12'],
-        winter: ['#047aff', '#463aa2', '#c148ac', '#021431'],
-        dim: ['#9ca3af', '#6b7280', '#4b5563', '#374151'],
-        nord: ['#5e81ac', '#81a1c1', '#88c0d0', '#4c566a'],
-        sunset: ['#ff865b', '#fd6f9c', '#b387fa', '#1b1626'],
-        caramellatte: ['#d18f50', '#8e6844', '#b25828', '#3b2c23'],
-        abyss: ['#0077b6', '#00b4d8', '#90e0ef', '#03045e'],
-        silk: ['#ffc2d4', '#ffb5a7', '#fcd5ce', '#e8e8e4']
-      };
-
+      /* ==================== THEME SYSTEM — 71 PALETTES ==================== */
       const THEME_DEFS = {
+        corporate: ['#4b6bfb', '#7b92b2', '#67cba0', '#181a2a', '#ffffff', '#f2f2f2', '#e6e6e6', '#181a2a'],
+        cupcake: ['#65c3c8', '#ef9fbc', '#eeaf3a', '#291334', '#faf7f5', '#efeae6', '#e7e2df', '#291334'],
+        bumblebee: ['#e0a82e', '#f9d72f', '#181830', '#181830', '#ffffff', '#f9f9f9', '#f3f3f3', '#181830'],
+        emerald: ['#66cc8a', '#377cfb', '#ea5234', '#333c4d', '#ffffff', '#f9f9f9', '#f2f2f2', '#333c4d'],
+        synthwave: ['#e779c1', '#58c7f3', '#f3cc30', '#20134e', '#2d1b69', '#241354', '#1b0e3d', '#f9f7fd'],
+        retro: ['#ef9995', '#a4cbb4', '#ebdc99', '#7d7259', '#ece3d4', '#e4d8c4', '#d6c7b0', '#4b4038'],
+        cyberpunk: ['#ff7598', '#75d1f0', '#c07eec', '#423f00', '#ffee00', '#ffdd00', '#ffcc00', '#1a1a1a'],
+        valentine: ['#e96d7b', '#a991f7', '#88dbdd', '#af4670', '#fde6ef', '#fbd5e3', '#f7c2d3', '#632c3b'],
+        halloween: ['#f28c18', '#6d3a9c', '#51a800', '#1b1d1d', '#212121', '#1b1d1d', '#161616', '#e5e5e5'],
+        garden: ['#5c7f67', '#ecf4e7', '#fae5e5', '#5d5656', '#f7f6f1', '#efece5', '#e5e0d8', '#3f3f3f'],
+        forest: ['#1eb854', '#1fd65f', '#d99330', '#110e0e', '#171212', '#1c1717', '#221b1b', '#e5e5e5'],
+        aqua: ['#09ecf3', '#966fb3', '#ffe999', '#3b8ea5', '#345da7', '#2f4e8f', '#284477', '#ffffff'],
+        lofi: ['#808080', '#4d4d4d', '#1a1a1a', '#000000', '#ffffff', '#f2f2f2', '#e6e6e6', '#000000'],
+        pastel: ['#d1c1d7', '#f6cbd1', '#b4e9d6', '#70acc7', '#ffffff', '#f9f9f9', '#f2f2f2', '#3f3f46'],
+        fantasy: ['#6e0b75', '#007ebd', '#f8860d', '#1f2937', '#ffffff', '#f9f9f9', '#f2f2f2', '#1f2937'],
+        wireframe: ['#b8b8b8', '#b8b8b8', '#b8b8b8', '#ebebeb', '#ffffff', '#f9f9f9', '#f2f2f2', '#000000'],
+        black: ['#333333', '#333333', '#333333', '#141414', '#000000', '#0a0a0a', '#141414', '#ffffff'],
+        luxury: ['#ffffff', '#152747', '#513448', '#331800', '#09090b', '#171618', '#2e2d2f', '#dca54c'],
+        dracula: ['#ff79c6', '#bd93f9', '#ffb86c', '#414558', '#282a36', '#21222c', '#191a21', '#f8f8f2'],
+        cmyk: ['#45aeee', '#e8488a', '#fff232', '#1a1a1a', '#ffffff', '#f9f9f9', '#f2f2f2', '#1a1a1a'],
+        autumn: ['#8c0327', '#d85251', '#d59b6a', '#826a5c', '#f1f1f1', '#e8e8e8', '#dedede', '#3f3f3f'],
+        business: ['#1c4e80', '#7c909a', '#ea6947', '#23282e', '#202020', '#1b1b1b', '#161616', '#e5e5e5'],
+        acid: ['#ff00ff', '#ff7f00', '#c4ff00', '#150f82', '#ffffff', '#f9f9f9', '#f2f2f2', '#000000'],
+        lemonade: ['#519903', '#e9e92e', '#f7f9ca', '#191a3f', '#ffffff', '#f9f9f9', '#f2f2f2', '#191a3f'],
+        night: ['#38bdf8', '#818cf8', '#f472b6', '#1e293b', '#0f172a', '#1e293b', '#334155', '#e2e8f0'],
+        coffee: ['#db924b', '#263e3f', '#10576d', '#120c12', '#20161f', '#2a1f28', '#352a33', '#f5f5f5'],
+        winter: ['#047aff', '#463aa2', '#c148ac', '#021431', '#ffffff', '#f9f9f9', '#f2f2f2', '#394e6a'],
+        dim: ['#9ca3af', '#6b7280', '#4b5563', '#374151', '#2a2e37', '#22252d', '#1a1d23', '#e5e7eb'],
+        nord: ['#5e81ac', '#81a1c1', '#88c0d0', '#4c566a', '#eceff4', '#e5e9f0', '#d8dee9', '#2e3440'],
+        sunset: ['#ff865b', '#fd6f9c', '#b387fa', '#1b1626', '#1b1626', '#221b2e', '#2a2138', '#f3eef9'],
+        caramellatte: ['#d18f50', '#8e6844', '#b25828', '#3b2c23', '#f8f2e7', '#f0e7d6', '#e6d9c2', '#3b2c23'],
+        abyss: ['#0077b6', '#00b4d8', '#90e0ef', '#03045e', '#04122e', '#030f27', '#020b1d', '#cbe7ff'],
+        silk: ['#ffc2d4', '#ffb5a7', '#fcd5ce', '#e8e8e4', '#fdfaf7', '#f7f1ec', '#f0e7e0', '#3f3a36'],
         midnight: ['#6366f1', '#22d3ee', '#f59e0b', '#0b1020', '#0b1020', '#11182d', '#1a2442', '#e2e8f0'],
         ocean: ['#0ea5e9', '#14b8a6', '#f97316', '#082f49', '#082f49', '#0c3b5c', '#134e75', '#e0f2fe'],
         lavender: ['#a78bfa', '#f0abfc', '#fbcfe8', '#221c35', '#221c35', '#2b2442', '#372e54', '#f5f3ff'],
@@ -1230,12 +1377,10 @@
         frost: ['#93c5fd', '#c7d2fe', '#bae6fd', '#0b1220', '#0b1220', '#111b30', '#192642', '#eff6ff'],
         magma: ['#dc2626', '#f97316', '#fde047', '#150a08', '#150a08', '#21100d', '#301713', '#fef2f2'],
         opal: ['#a5f3fc', '#ddd6fe', '#fbcfe8', '#151a24', '#151a24', '#1d2433', '#273145', '#f8fafc'],
-        toffee: ['#b45309', '#92400e', '#fcd34d', '#1a1210', '#1a1210', '#261a17', '#362521', '#fef3c7']
+        toffee: ['#b45309', '#92400e', '#fcd34d', '#1a1210', '#1a1210', '#261a17', '#362521', '#fef3c7'],
       };
 
-      const THEMES = [...Object.keys(THEME_SWATCHES), ...Object.keys(THEME_DEFS)];
-      let currentTheme = 'corporate';
-      let customColors = {};
+      const ALL_THEMES = Object.keys(THEME_DEFS);
 
       function hexToRgb(hex) {
         const h = String(hex || '#000000').replace('#', '');
@@ -1250,6 +1395,31 @@
         });
         return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
       }
+
+      const THEME_META = {};
+      ALL_THEMES.forEach((name) => {
+        const def = THEME_DEFS[name];
+        THEME_META[name] = { isDark: luminance(def[4]) < 0.5, swatches: [def[0], def[1], def[2], def[4]] };
+      });
+
+      function buildEffectivePalette(themeName, customColors) {
+        const def = THEME_DEFS[themeName] || THEME_DEFS.corporate;
+        const cc = customColors || {};
+        return {
+          primary: cc.primary || def[0],
+          secondary: cc.secondary || def[1],
+          accent: cc.accent || def[2],
+          neutral: cc.neutral || def[3],
+          'base-100': cc['base-100'] || def[4],
+          'base-200': cc['base-200'] || def[5],
+          'base-300': cc['base-300'] || def[6],
+          'base-content': cc['base-content'] || def[7],
+        };
+      }
+
+      let currentTheme = 'corporate';
+      let currentToneFilter = 'all';
+      let customColors = {};
 
       function applyGlassSurface(base100Hex) {
         const root = document.documentElement;
@@ -1268,71 +1438,51 @@
         }
       }
 
-      function buildEffectivePalette(themeName, overrides) {
-        const def = THEME_DEFS[themeName];
-        const sw = THEME_SWATCHES[themeName] || ['#4b6bfb', '#7b92b2', '#67cba0', '#181a2a'];
-        const base = def
-          ? {
-              primary: def[0], secondary: def[1], accent: def[2], neutral: def[3],
-              'base-100': def[4], 'base-200': def[5], 'base-300': def[6], 'base-content': def[7]
-            }
-          : {
-              primary: sw[0], secondary: sw[1], accent: sw[2], neutral: sw[3],
-              'base-100': '#f4f6fb',
-              'base-200': '#e8ecf4',
-              'base-300': '#dce2ee',
-              'base-content': '#181a2a'
-            };
-        return { ...base, ...(overrides || {}) };
-      }
-
       function applyPaletteToRoot(palette) {
         const root = document.documentElement;
         Object.entries(palette).forEach(([k, v]) => {
           if (v) root.style.setProperty(`--${k}`, v);
         });
-        if (palette['base-100']) {
-          applyGlassSurface(palette['base-100']);
-        }
+        if (palette['base-100']) applyGlassSurface(palette['base-100']);
       }
 
       function syncColorInputs(palette) {
-        document.getElementById('customPrimary').value = palette.primary || '#4b6bfb';
-        document.getElementById('customSecondary').value = palette.secondary || '#7b92b2';
-        document.getElementById('customAccent').value = palette.accent || '#67cba0';
-        document.getElementById('customNeutral').value = palette.neutral || '#181a2a';
-        document.getElementById('customBase100').value = palette['base-100'] || '#ffffff';
-        document.getElementById('customBase200').value = palette['base-200'] || '#f2f2f2';
-        document.getElementById('customBase300').value = palette['base-300'] || '#e6e6e6';
-        document.getElementById('customBaseContent').value = palette['base-content'] || '#181a2a';
+        document.getElementById('customPrimary').value = palette.primary;
+        document.getElementById('customSecondary').value = palette.secondary;
+        document.getElementById('customAccent').value = palette.accent;
+        document.getElementById('customNeutral').value = palette.neutral;
+        document.getElementById('customBase100').value = palette['base-100'];
+        document.getElementById('customBase200').value = palette['base-200'];
+        document.getElementById('customBase300').value = palette['base-300'];
+        document.getElementById('customBaseContent').value = palette['base-content'];
       }
 
       function applySystemTheme(theme) {
-        currentTheme = theme;
-        document.documentElement.setAttribute('data-theme', theme);
+        currentTheme = THEME_DEFS[theme] ? theme : 'corporate';
+        document.documentElement.setAttribute('data-theme', currentTheme);
         document.querySelectorAll('.theme-card').forEach((card) => {
-          card.classList.toggle('active', card.dataset.theme === theme);
+          card.classList.toggle('active', card.dataset.theme === currentTheme);
         });
-        try { localStorage.setItem('neon-theme', theme); } catch (_) {}
+        try { localStorage.setItem('neon-theme', currentTheme); } catch (_) {}
 
         customColors = {};
         try { localStorage.removeItem('neon-custom-colors'); } catch (_) {}
-        const pal = buildEffectivePalette(theme, {});
+        const pal = buildEffectivePalette(currentTheme, {});
         applyPaletteToRoot(pal);
         syncColorInputs(pal);
       }
 
       function cycleSystemTheme() {
-        const idx = THEMES.indexOf(currentTheme);
-        const nextTheme = THEMES[(idx + 1) % THEMES.length];
+        const idx = ALL_THEMES.indexOf(currentTheme);
+        const nextTheme = ALL_THEMES[(idx + 1) % ALL_THEMES.length];
         applySystemTheme(nextTheme);
         showToast(`Theme: ${nextTheme}`);
       }
 
       function applyCustomColors(colors) {
         customColors = colors;
-        applyPaletteToRoot(colors);
-        try { localStorage.setItem('neon-custom-colors', JSON.stringify(colors)); } catch (_) {}
+        applyPaletteToRoot(buildEffectivePalette(currentTheme, customColors));
+        try { localStorage.setItem('neon-custom-colors', JSON.stringify(customColors)); } catch (_) {}
       }
 
       function resetSystemTheme() {
@@ -1343,16 +1493,26 @@
       function buildThemeGallery() {
         const container = document.getElementById('themeGallery');
         container.innerHTML = '';
-        THEMES.forEach((theme) => {
-          const def = THEME_DEFS[theme];
-          const colors = def ? [def[0], def[1], def[2], def[4]] : (THEME_SWATCHES[theme] || ['#4b6bfb', '#7b92b2', '#67cba0', '#181a2a']);
+        const filtered = ALL_THEMES.filter((theme) => {
+          const isDark = THEME_META[theme].isDark;
+          if (currentToneFilter === 'dark') return isDark;
+          if (currentToneFilter === 'light') return !isDark;
+          return true;
+        });
+
+        const badge = document.getElementById('themeCountBadge');
+        if (badge) badge.textContent = `(${filtered.length}/${ALL_THEMES.length})`;
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((theme) => {
+          const meta = THEME_META[theme];
           const card = document.createElement('div');
           card.className = 'theme-card' + (theme === currentTheme ? ' active' : '');
           card.dataset.theme = theme;
 
           const strip = document.createElement('div');
           strip.className = 'swatch-strip';
-          colors.forEach((c) => {
+          meta.swatches.forEach((c) => {
             const span = document.createElement('span');
             span.style.background = c;
             strip.appendChild(span);
@@ -1368,22 +1528,26 @@
           label.appendChild(check);
           card.appendChild(label);
 
+          const tone = document.createElement('span');
+          tone.className = 'theme-tone-badge';
+          tone.textContent = meta.isDark ? 'Dark' : 'Light';
+          card.appendChild(tone);
+
           card.addEventListener('click', () => applySystemTheme(theme));
-          container.appendChild(card);
+          fragment.appendChild(card);
         });
+        container.appendChild(fragment);
       }
 
       function loadSavedTheme() {
         try {
           const saved = localStorage.getItem('neon-theme');
-          if (saved && THEMES.includes(saved)) {
+          if (saved && THEME_DEFS[saved]) {
             currentTheme = saved;
             document.documentElement.setAttribute('data-theme', saved);
           }
           const custom = localStorage.getItem('neon-custom-colors');
-          if (custom) {
-            customColors = JSON.parse(custom);
-          }
+          if (custom) customColors = JSON.parse(custom);
         } catch (_) {}
         const pal = buildEffectivePalette(currentTheme, customColors);
         applyPaletteToRoot(pal);
@@ -1398,16 +1562,12 @@
       // ── RELIABLE COPY TO CLIPBOARD ──
       async function copyTextToClipboard(text) {
         if (!text) return false;
-
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           try {
             await navigator.clipboard.writeText(text);
             return true;
-          } catch (_) {
-            // Fall through to execCommand fallback
-          }
+          } catch (_) {}
         }
-
         try {
           const textarea = document.createElement('textarea');
           textarea.value = text;
@@ -1417,11 +1577,9 @@
           textarea.style.left = '-9999px';
           textarea.style.opacity = '0';
           document.body.appendChild(textarea);
-
           textarea.focus();
           textarea.select();
           textarea.setSelectionRange(0, textarea.value.length);
-
           const ok = document.execCommand('copy');
           document.body.removeChild(textarea);
           return ok;
@@ -1467,17 +1625,11 @@
       function normalizeParentalGuides(data) {
         if (!data) return [];
         let list = [];
-        if (Array.isArray(data)) {
-          list = data;
-        } else if (Array.isArray(data.parental_guides)) {
-          list = data.parental_guides;
-        } else if (data.data && Array.isArray(data.data.parental_guides)) {
-          list = data.data.parental_guides;
-        } else if (data.data && Array.isArray(data.data.guides)) {
-          list = data.data.guides;
-        } else if (data.data && Array.isArray(data.data.parental_guide)) {
-          list = data.data.parental_guide;
-        }
+        if (Array.isArray(data)) list = data;
+        else if (Array.isArray(data.parental_guides)) list = data.parental_guides;
+        else if (data.data && Array.isArray(data.data.parental_guides)) list = data.data.parental_guides;
+        else if (data.data && Array.isArray(data.data.guides)) list = data.data.guides;
+        else if (data.data && Array.isArray(data.data.parental_guide)) list = data.data.parental_guide;
         return list
           .map((g) => ({
             type: (g && (g.type || g.category || g.name || 'Guide')).trim(),
@@ -1499,17 +1651,14 @@
         const mode = document.getElementById('proxySelect').value;
         const cacheKey = `${mode}|${endpoint}|${qs}`;
         const cached = FETCH_CACHE.get(cacheKey);
-        if (cached && Date.now() - cached.ts < 120000) {
-          return cached.data;
-        }
+        if (cached && Date.now() - cached.ts < 120000) return cached.data;
 
         const urls = API_BASES.map((base) => `${base}/${endpoint}${qs ? '?' + qs : ''}`);
 
         const tryDirectUrl = async (url, label) => {
           const res = await fetchWithTimeout(url, { mode: 'cors' }, 8500);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          return { data, label };
+          return { data: await res.json(), label };
         };
 
         const tryJinaUrl = async (url, label) => {
@@ -1517,41 +1666,31 @@
             headers: { 'Accept': 'application/json' }
           }, 12000);
           if (!res.ok) throw new Error(`Jina HTTP ${res.status}`);
-          const text = await res.text();
-          return { data: parseJsonFromJina(text), label };
+          return { data: parseJsonFromJina(await res.text()), label };
         };
 
         let result = null;
-
         if (mode === 'direct') {
           setStatus('Direct API • movies-api.accel.li', 'ok');
-          try {
-            result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)');
-          } catch (_) {
+          try { result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)'); }
+          catch (_) {
             setStatus('Fallback • Legacy yts.gg API', 'warn');
             result = await tryDirectUrl(urls[1], 'Fallback • Legacy yts.gg');
           }
         } else if (mode === 'jina') {
           setStatus('Reader Proxy • r.jina.ai (accel.li)', 'warn');
-          try {
-            result = await tryJinaUrl(urls[0], 'Reader • r.jina.ai (accel.li)');
-          } catch (_) {
-            result = await tryJinaUrl(urls[1], 'Reader • r.jina.ai (yts.gg)');
-          }
+          try { result = await tryJinaUrl(urls[0], 'Reader • r.jina.ai (accel.li)'); }
+          catch (_) { result = await tryJinaUrl(urls[1], 'Reader • r.jina.ai (yts.gg)'); }
         } else {
-          try {
-            result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)');
-          } catch (_) {
+          try { result = await tryDirectUrl(urls[0], 'Live • Direct API (accel.li)'); }
+          catch (_) {
             try {
               setStatus('Fallback • Legacy yts.gg API', 'warn');
               result = await tryDirectUrl(urls[1], 'Fallback • Legacy yts.gg');
             } catch (__) {
               setStatus('Fallback • r.jina.ai Reader', 'warn');
-              try {
-                result = await tryJinaUrl(urls[0], 'Fallback • r.jina.ai (accel.li)');
-              } catch (___) {
-                result = await tryJinaUrl(urls[1], 'Fallback • r.jina.ai (yts.gg)');
-              }
+              try { result = await tryJinaUrl(urls[0], 'Fallback • r.jina.ai (accel.li)'); }
+              catch (___) { result = await tryJinaUrl(urls[1], 'Fallback • r.jina.ai (yts.gg)'); }
             }
           }
         }
@@ -1568,12 +1707,45 @@
         return `magnet:?xt=urn:btih:${hash}&dn=${dn}${tr}`;
       }
 
+      // ── MODAL & CENTER LOADER HELPERS ──
+      const themeModal = document.getElementById('themeModal');
+      const movieModal = document.getElementById('movieModal');
+      const centerLoader = document.getElementById('centerMovieLoader');
+      const centerLoaderTitle = document.getElementById('centerLoaderTitle');
+
+      let activeDetailRequestId = 0;
+
+      function syncBodyScrollLock() {
+        const anyOpen = movieModal.classList.contains('open') || themeModal.classList.contains('open');
+        document.body.classList.toggle('modal-open', anyOpen);
+      }
+
+      function showCenterMovieLoader(title) {
+        centerLoaderTitle.textContent = title || 'Fetching details, torrents & guides';
+        centerLoader.classList.add('active');
+      }
+
+      function hideCenterMovieLoader() {
+        centerLoader.classList.remove('active');
+        document.querySelectorAll('.movie-card.loading-click').forEach((el) => el.classList.remove('loading-click'));
+      }
+
+      function openModal(modalEl) {
+        modalEl.classList.add('open');
+        syncBodyScrollLock();
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.remove('open');
+        if (modalEl === movieModal) {
+          activeDetailRequestId++;
+          hideCenterMovieLoader();
+        }
+        syncBodyScrollLock();
+      }
+
       // ── MOVIE LIST STATE ──
-      let state = {
-        page: 1,
-        limit: 20,
-        totalMovies: 0
-      };
+      let state = { page: 1, limit: 20, totalMovies: 0 };
 
       async function loadMovies(page = 1) {
         state.page = page;
@@ -1587,16 +1759,14 @@
         `;
         pagination.style.display = 'none';
 
-        const queryTerm = document.getElementById('searchInput').value.trim();
-        const genre = document.getElementById('genreSelect').value;
-        const quality = document.getElementById('qualitySelect').value;
-        const sortBy = document.getElementById('sortSelect').value;
-
         const params = {
           limit: state.limit,
           page: state.page,
-          sort_by: sortBy
+          sort_by: document.getElementById('sortSelect').value
         };
+        const queryTerm = document.getElementById('searchInput').value.trim();
+        const genre = document.getElementById('genreSelect').value;
+        const quality = document.getElementById('qualitySelect').value;
         if (queryTerm) params.query_term = queryTerm;
         if (genre !== 'all') params.genre = genre;
         if (quality !== 'all') params.quality = quality;
@@ -1630,7 +1800,7 @@
             <div class="state-box glass">
               <i class="fa-solid fa-triangle-exclamation" style="font-size:2rem; color:#ef4444;"></i>
               <h3>Connection Error</h3>
-              <p style="opacity:0.8; max-width:480px;">${err.message}. Switch the API dropdown above to <b>Via r.jina.ai Reader</b> and retry.</p>
+              <p style="opacity:0.8; max-width:480px;">${escapeHtml(err.message)}. Switch the API dropdown above to <b>Via r.jina.ai Reader</b> and retry.</p>
               <button class="btn btn-primary" id="retryBtn"><i class="fa-solid fa-rotate-right"></i> Retry</button>
             </div>
           `;
@@ -1650,19 +1820,22 @@
           card.className = 'movie-card glass';
           card.innerHTML = `
             <div class="poster-wrap">
-              <img src="${m.medium_cover_image || m.large_cover_image}" alt="${m.title}" loading="lazy" decoding="async" />
-              <span class="rating-badge"><i class="fa-solid fa-star"></i> ${m.rating || 'N/A'}</span>
-              <span class="quality-badge">${topQuality}</span>
+              <img src="${escapeHtml(m.medium_cover_image || m.large_cover_image)}" alt="${escapeHtml(m.title)}" loading="lazy" decoding="async" />
+              <span class="rating-badge"><i class="fa-solid fa-star"></i> ${escapeHtml(m.rating || 'N/A')}</span>
+              <span class="quality-badge">${escapeHtml(topQuality)}</span>
             </div>
             <div class="card-info">
-              <div class="card-title">${m.title}</div>
+              <div class="card-title">${escapeHtml(m.title)}</div>
               <div class="card-meta">
-                <span>${m.year || ''}</span>
-                <span><i class="fa-regular fa-clock"></i> ${m.runtime || 0}m</span>
+                <span>${escapeHtml(m.year || '')}</span>
+                <span><i class="fa-regular fa-clock"></i> ${escapeHtml(m.runtime || 0)}m</span>
               </div>
             </div>
           `;
-          card.addEventListener('click', () => openMovieDetails(m.id, m.title));
+          card.addEventListener('click', () => {
+            card.classList.add('loading-click');
+            openMovieDetails(m.id, m.title);
+          });
           fragment.appendChild(card);
         });
 
@@ -1671,7 +1844,6 @@
         container.appendChild(grid);
       }
 
-      // ── ESCAPE HTML HELPER FOR SAFE PARENTAL GUIDES ──
       function escapeHtml(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -1683,16 +1855,14 @@
 
       // ── MOVIE DETAILS, SUGGESTIONS & PARENTAL GUIDES ──
       async function openMovieDetails(movieId, fallbackTitle) {
-        const modal = document.getElementById('movieModal');
+        const reqId = ++activeDetailRequestId;
         const body = document.getElementById('movieDetailBody');
+        const sheet = movieModal.querySelector('.modal-sheet');
         document.getElementById('detailModalTitle').textContent = fallbackTitle || 'Movie Details';
-        modal.classList.add('open');
-        body.innerHTML = `
-          <div class="state-box">
-            <div class="spinner"></div>
-            <div>Loading movie details...</div>
-          </div>
-        `;
+        body.innerHTML = '';
+        if (sheet) sheet.scrollTop = 0;
+        openModal(movieModal);
+        showCenterMovieLoader(fallbackTitle || 'Loading movie details...');
 
         try {
           const [detailRes, suggRes, guideRes] = await Promise.allSettled([
@@ -1700,6 +1870,8 @@
             fetchYTS('movie_suggestions.json', { movie_id: movieId }),
             fetchYTS('movie_parental_guides.json', { movie_id: movieId })
           ]);
+
+          if (reqId !== activeDetailRequestId) return;
 
           const movie = detailRes.status === 'fulfilled' && detailRes.value && detailRes.value.data ? detailRes.value.data.movie : null;
           if (!movie) throw new Error('Movie details unavailable');
@@ -1716,13 +1888,13 @@
                   <span class="tag">${escapeHtml(t.size)}</span>
                 </div>
                 <div style="font-size:0.78rem; opacity:0.8;">
-                  <i class="fa-solid fa-arrow-up"></i> Seeds: ${t.seeds} &nbsp;•&nbsp;
-                  <i class="fa-solid fa-arrow-down"></i> Peers: ${t.peers}
+                  <i class="fa-solid fa-arrow-up"></i> Seeds: ${escapeHtml(t.seeds ?? 0)} &nbsp;•&nbsp;
+                  <i class="fa-solid fa-arrow-down"></i> Peers: ${escapeHtml(t.peers ?? 0)}
                 </div>
                 <div class="torrent-actions">
                   <a class="btn btn-primary" href="${magnet}"><i class="fa-solid fa-magnet"></i> Magnet</a>
                   <button class="btn copy-magnet-btn" data-magnet="${magnet}"><i class="fa-regular fa-copy"></i> Copy</button>
-                  <a class="btn" href="${t.url}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> .torrent</a>
+                  <a class="btn" href="${escapeHtml(t.url)}" target="_blank" rel="noopener"><i class="fa-solid fa-download"></i> .torrent</a>
                 </div>
               </div>
             `;
@@ -1731,11 +1903,11 @@
           const suggestions = suggRes.status === 'fulfilled' ? normalizeSuggestions(suggRes.value) : [];
           const suggHtml = suggestions.length
             ? `<div>
-                 <h3 style="margin-bottom:8px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Movie Suggestions</h3>
+                 <h3 style="margin-bottom:10px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Movie Suggestions</h3>
                  <div class="suggestions-row">
                    ${suggestions.map((s) => `
-                     <div class="movie-card glass sugg-card" data-id="${s.id}" data-title="${escapeHtml(s.title)}">
-                       <div class="poster-wrap"><img src="${s.medium_cover_image}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" /></div>
+                     <div class="movie-card glass sugg-card" data-id="${escapeHtml(s.id)}" data-title="${escapeHtml(s.title)}">
+                       <div class="poster-wrap"><img src="${escapeHtml(s.medium_cover_image)}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" /></div>
                        <div class="card-info"><div class="card-title" style="font-size:0.8rem;">${escapeHtml(s.title)}</div></div>
                      </div>
                    `).join('')}
@@ -1756,13 +1928,13 @@
 
           body.innerHTML = `
             <div class="detail-hero">
-              <img class="detail-poster" src="${movie.large_cover_image || movie.medium_cover_image}" alt="${escapeHtml(movie.title)}" decoding="async" />
+              <img class="detail-poster" src="${escapeHtml(movie.large_cover_image || movie.medium_cover_image)}" alt="${escapeHtml(movie.title)}" decoding="async" />
               <div>
                 <h3 style="font-size:1.35rem; margin-bottom:6px;">${escapeHtml(movie.title_long || movie.title)}</h3>
                 <div class="tag-row">
-                  <span class="tag"><i class="fa-solid fa-star" style="color:#facc15;"></i> ${movie.rating}/10</span>
-                  <span class="tag"><i class="fa-regular fa-clock"></i> ${movie.runtime || 0} min</span>
-                  <span class="tag"><i class="fa-solid fa-heart" style="color:#fb7185;"></i> ${movie.like_count || 0}</span>
+                  <span class="tag"><i class="fa-solid fa-star" style="color:#facc15;"></i> ${escapeHtml(movie.rating)}/10</span>
+                  <span class="tag"><i class="fa-regular fa-clock"></i> ${escapeHtml(movie.runtime || 0)} min</span>
+                  <span class="tag"><i class="fa-solid fa-heart" style="color:#fb7185;"></i> ${escapeHtml(movie.like_count || 0)}</span>
                   ${movie.language ? `<span class="tag"><i class="fa-solid fa-language"></i> ${escapeHtml(movie.language.toUpperCase())}</span>` : ''}
                   ${genresHtml}
                 </div>
@@ -1770,13 +1942,13 @@
                   ${escapeHtml(movie.description_full || movie.synopsis || 'No description available.')}
                 </p>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-                  ${movie.yt_trailer_code ? `<a class="btn btn-accent" href="https://www.youtube.com/watch?v=${movie.yt_trailer_code}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Trailer</a>` : ''}
-                  ${movie.imdb_code ? `<a class="btn" href="https://www.imdb.com/title/${movie.imdb_code}/" target="_blank" rel="noopener"><i class="fa-brands fa-imdb"></i> IMDb</a>` : ''}
+                  ${movie.yt_trailer_code ? `<a class="btn btn-accent" href="https://www.youtube.com/watch?v=${escapeHtml(movie.yt_trailer_code)}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> Trailer</a>` : ''}
+                  ${movie.imdb_code ? `<a class="btn" href="https://www.imdb.com/title/${escapeHtml(movie.imdb_code)}/" target="_blank" rel="noopener"><i class="fa-brands fa-imdb"></i> IMDb</a>` : ''}
                 </div>
               </div>
             </div>
             <div>
-              <h3 style="margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Downloads & Magnet Links (10 Trackers)</h3>
+              <h3 style="margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Downloads &amp; Magnet Links (10 Trackers)</h3>
               <div class="torrent-list">${torrentsHtml || '<p>No torrents available.</p>'}</div>
             </div>
             ${suggHtml}
@@ -1798,10 +1970,16 @@
           });
 
           body.querySelectorAll('.sugg-card').forEach((c) => {
-            c.addEventListener('click', () => openMovieDetails(c.dataset.id, c.dataset.title));
+            c.addEventListener('click', () => {
+              c.classList.add('loading-click');
+              openMovieDetails(c.dataset.id, c.dataset.title);
+            });
           });
         } catch (err) {
+          if (reqId !== activeDetailRequestId) return;
           body.innerHTML = `<div class="state-box"><i class="fa-solid fa-triangle-exclamation" style="color:#ef4444; font-size:2rem;"></i><p>${escapeHtml(err.message)}</p></div>`;
+        } finally {
+          if (reqId === activeDetailRequestId) hideCenterMovieLoader();
         }
       }
 
@@ -1830,20 +2008,28 @@
         loadMovies(state.page + 1);
       });
 
-      // Modals
-      const themeModal = document.getElementById('themeModal');
-      const movieModal = document.getElementById('movieModal');
+      document.querySelectorAll('.theme-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentToneFilter = btn.dataset.tone;
+          document.querySelectorAll('.theme-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          buildThemeGallery();
+        });
+      });
 
-      const openThemeModal = () => themeModal.classList.add('open');
-      // Header theme icon directly switches the system theme UI
       document.getElementById('quickThemeBtn').addEventListener('click', cycleSystemTheme);
-      // Mobile bottom nav Themes button opens the Theme Studio gallery
-      document.getElementById('navThemeBtn').addEventListener('click', openThemeModal);
-      document.getElementById('closeThemeModal').addEventListener('click', () => themeModal.classList.remove('open'));
-      document.getElementById('closeMovieModal').addEventListener('click', () => movieModal.classList.remove('open'));
+      document.getElementById('navThemeBtn').addEventListener('click', () => openModal(themeModal));
+      document.getElementById('closeThemeModal').addEventListener('click', () => closeModal(themeModal));
+      document.getElementById('closeMovieModal').addEventListener('click', () => closeModal(movieModal));
 
       [themeModal, movieModal].forEach((m) => {
-        m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+        m.addEventListener('click', (e) => { if (e.target === m) closeModal(m); });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (movieModal.classList.contains('open')) closeModal(movieModal);
+          else if (themeModal.classList.contains('open')) closeModal(themeModal);
+        }
       });
 
       document.getElementById('resetThemeBtn').addEventListener('click', resetSystemTheme);
@@ -1866,7 +2052,6 @@
         });
       });
 
-      // Navigation helpers
       const goHome = () => {
         document.getElementById('searchInput').value = '';
         document.getElementById('sortSelect').value = 'date_added';
