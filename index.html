@@ -2,8 +2,10 @@
 <html lang="en" data-theme="corporate">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#4b6bfb" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="msapplication-navbutton-color" content="#ffffff" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="HEXGlassFlix" />
@@ -130,13 +132,13 @@
     .app-container {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 16px 16px 96px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px));
     }
 
     /* ── HEADER ── */
     .navbar {
       position: sticky;
-      top: 12px;
+      top: calc(12px + env(safe-area-inset-top, 0px));
       z-index: 40;
       display: flex;
       align-items: center;
@@ -1597,12 +1599,47 @@
         }
       }
 
+      function applyTopBarMeta(palette) {
+        const topBarColor = palette['base-100'] || '#ffffff';
+        const isDark = luminance(topBarColor) < 0.5;
+
+        let themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (!themeMeta) {
+          themeMeta = document.createElement('meta');
+          themeMeta.name = 'theme-color';
+          document.head.appendChild(themeMeta);
+        }
+        themeMeta.setAttribute('content', topBarColor);
+
+        let navBtnMeta = document.querySelector('meta[name="msapplication-navbutton-color"]');
+        if (!navBtnMeta) {
+          navBtnMeta = document.createElement('meta');
+          navBtnMeta.name = 'msapplication-navbutton-color';
+          document.head.appendChild(navBtnMeta);
+        }
+        navBtnMeta.setAttribute('content', topBarColor);
+
+        let colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (!colorSchemeMeta) {
+          colorSchemeMeta = document.createElement('meta');
+          colorSchemeMeta.name = 'color-scheme';
+          document.head.appendChild(colorSchemeMeta);
+        }
+        colorSchemeMeta.setAttribute('content', isDark ? 'dark' : 'light');
+
+        const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (appleStatusMeta) {
+          appleStatusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+        }
+      }
+
       function applyPaletteToRoot(palette) {
         const root = document.documentElement;
         Object.entries(palette).forEach(([k, v]) => {
           if (v) root.style.setProperty(`--${k}`, v);
         });
         if (palette['base-100']) applyGlassSurface(palette['base-100']);
+        applyTopBarMeta(palette);
         if (typeof syncPWATheme === 'function') syncPWATheme(palette);
       }
 
@@ -2230,7 +2267,7 @@
         document.getElementById('searchInput').focus();
       });
 
-      // ── PWA INSTALL CONFIGURATION & WIDGET PLUGIN (SYSTEM THEME SYNCED) ──
+      // ── PWA INSTALL CONFIGURATION & WIDGET PLUGIN (SYSTEM THEME TOP BAR SYNCED) ──
       (function initPWAPlugin() {
         const cfg = {
           name: 'HEXGlassFlix — Liquid Glass Movie Hub',
@@ -2240,8 +2277,6 @@
         };
 
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        if (isStandalone) return;
-
         const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
@@ -2272,18 +2307,12 @@
         }
 
         function updateManifestAndMeta(palette) {
-          const themeColor = palette.primary || '#4b6bfb';
+          // Match the PWA top status bar (theme_color) & splash background directly to System Theme base-100
+          const topBarColor = palette['base-100'] || '#ffffff';
           const bgColor = palette['base-100'] || '#ffffff';
-          const isDark = luminance(bgColor) < 0.5;
           const iconSrc = buildIconDataUrl(palette);
 
-          const themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) themeMeta.setAttribute('content', themeColor);
-
-          const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-          if (appleStatusMeta) {
-            appleStatusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
-          }
+          applyTopBarMeta(palette);
 
           let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
           if (!appleIcon) {
@@ -2302,7 +2331,7 @@
             start_url: './',
             scope: './',
             display: 'standalone',
-            theme_color: themeColor,
+            theme_color: topBarColor,
             background_color: bgColor,
             icons: [
               { src: iconSrc, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
@@ -2321,6 +2350,16 @@
 
         syncPWATheme = updateManifestAndMeta;
 
+        const initialPalette = buildEffectivePalette(currentTheme, customColors);
+        updateManifestAndMeta(initialPalette);
+
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        // Only skip rendering the install banner when already installed
+        if (isStandalone) return;
+
         function isDismissed() {
           try {
             const ts = parseInt(localStorage.getItem(dismissKey) || '0', 10);
@@ -2328,9 +2367,7 @@
           } catch (_) { return false; }
         }
 
-        const initialPalette = buildEffectivePalette(currentTheme, customColors);
         const initialIcon = buildIconDataUrl(initialPalette);
-
         const banner = document.createElement('div');
         banner.className = 'pwa-widget-banner glass-strong';
         banner.innerHTML = `
@@ -2347,8 +2384,6 @@
           </div>
         `;
         document.body.appendChild(banner);
-
-        updateManifestAndMeta(initialPalette);
 
         const showBanner = () => { if (!isDismissed()) banner.classList.add('show'); };
         const hideBanner = () => banner.classList.remove('show');
@@ -2385,10 +2420,6 @@
         });
 
         if (isIOS) setTimeout(showBanner, cfg.showDelay);
-
-        if ('serviceWorker' in navigator && location.protocol === 'https:') {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
       })();
 
       // ── INIT ──
