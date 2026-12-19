@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4b6bfb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HEXGlassFlix" />
   <title>HEXGlassFlix — Liquid Glass Movie Hub</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <style>
@@ -1027,7 +1031,7 @@
 
     .bottom-nav button i { font-size: 1.05rem; }
 
-    /* ── PWA INSTALL WIDGET STYLES ── */
+    /* ── PWA INSTALL WIDGET STYLES (SYNCED WITH SYSTEM THEME UI) ── */
     .pwa-widget-banner {
       position: fixed;
       bottom: 76px;
@@ -1036,14 +1040,15 @@
       z-index: 180;
       width: min(420px, calc(100vw - 24px));
       padding: 12px 14px;
-      border-radius: 18px;
+      border-radius: var(--radius-lg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      color: var(--base-content);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
     }
     @media (min-width: 768px) {
       .pwa-widget-banner {
@@ -1074,6 +1079,7 @@
       object-fit: cover;
       flex-shrink: 0;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--glass-border);
     }
     .pwa-widget-text {
       display: flex;
@@ -1572,6 +1578,7 @@
       let currentTheme = 'corporate';
       let currentToneFilter = 'all';
       let customColors = {};
+      let syncPWATheme = null;
 
       function applyGlassSurface(base100Hex) {
         const root = document.documentElement;
@@ -1596,6 +1603,7 @@
           if (v) root.style.setProperty(`--${k}`, v);
         });
         if (palette['base-100']) applyGlassSurface(palette['base-100']);
+        if (typeof syncPWATheme === 'function') syncPWATheme(palette);
       }
 
       function syncColorInputs(palette) {
@@ -2222,13 +2230,11 @@
         document.getElementById('searchInput').focus();
       });
 
-      // ── PWA INSTALL CONFIGURATION & WIDGET PLUGIN ──
+      // ── PWA INSTALL CONFIGURATION & WIDGET PLUGIN (SYSTEM THEME SYNCED) ──
       (function initPWAPlugin() {
         const cfg = {
           name: 'HEXGlassFlix — Liquid Glass Movie Hub',
           shortName: 'HEXGlassFlix',
-          themeColor: '#4b6bfb',
-          backgroundColor: '#0f172a',
           showDelay: 2500,
           dismissDays: 7
         };
@@ -2239,44 +2245,81 @@
         const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-        const svgIcon = encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
-            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${cfg.themeColor}"/><stop offset="100%" stop-color="#67cba0"/></linearGradient></defs>
-            <rect width="100" height="100" rx="22" fill="url(#g)"/>
-            <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="38" fill="#fff">HF</text>
-          </svg>`
-        );
-        const iconSrc = `data:image/svg+xml;charset=utf-8,${svgIcon}`;
+        let manifestLink = document.querySelector('link[rel="manifest"]');
+        if (!manifestLink) {
+          manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          document.head.appendChild(manifestLink);
+        }
 
-        if (!document.querySelector('link[rel="manifest"]')) {
+        let currentManifestBlobUrl = null;
+        let deferredPrompt = null;
+        const dismissKey = 'hexglassflix_pwa_dismissed';
+
+        function buildIconDataUrl(palette) {
+          const primary = palette.primary || '#4b6bfb';
+          const accent = palette.accent || '#67cba0';
+          const bg = palette['base-100'] || '#0f172a';
+          const fg = palette['base-content'] || '#ffffff';
+          const svg =
+            `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">` +
+            `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${primary}"/><stop offset="100%" stop-color="${accent}"/></linearGradient></defs>` +
+            `<rect width="100" height="100" rx="22" fill="${bg}"/>` +
+            `<rect x="6" y="6" width="88" height="88" rx="18" fill="url(#g)" opacity="0.92"/>` +
+            `<text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="38" fill="${fg}">HF</text>` +
+            `</svg>`;
+          return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
+        function updateManifestAndMeta(palette) {
+          const themeColor = palette.primary || '#4b6bfb';
+          const bgColor = palette['base-100'] || '#ffffff';
+          const isDark = luminance(bgColor) < 0.5;
+          const iconSrc = buildIconDataUrl(palette);
+
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', themeColor);
+
+          const appleStatusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (appleStatusMeta) {
+            appleStatusMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+          }
+
+          let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (!appleIcon) {
+            appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            document.head.appendChild(appleIcon);
+          }
+          appleIcon.href = iconSrc;
+
+          const bannerIcon = document.getElementById('pwaWidgetIcon');
+          if (bannerIcon) bannerIcon.src = iconSrc;
+
           const manifest = {
             name: cfg.name,
             short_name: cfg.shortName,
             start_url: './',
             scope: './',
             display: 'standalone',
-            theme_color: cfg.themeColor,
-            background_color: cfg.backgroundColor,
+            theme_color: themeColor,
+            background_color: bgColor,
             icons: [
               { src: iconSrc, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
               { src: iconSrc, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
             ]
           };
-          const link = document.createElement('link');
-          link.rel = 'manifest';
-          link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-          document.head.appendChild(link);
+
+          const nextBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+          manifestLink.href = nextBlobUrl;
+          if (currentManifestBlobUrl) {
+            const oldUrl = currentManifestBlobUrl;
+            setTimeout(() => URL.revokeObjectURL(oldUrl), 1500);
+          }
+          currentManifestBlobUrl = nextBlobUrl;
         }
 
-        if (!document.querySelector('meta[name="theme-color"]')) {
-          const meta = document.createElement('meta');
-          meta.name = 'theme-color';
-          meta.content = cfg.themeColor;
-          document.head.appendChild(meta);
-        }
-
-        let deferredPrompt = null;
-        const dismissKey = 'hexglassflix_pwa_dismissed';
+        syncPWATheme = updateManifestAndMeta;
 
         function isDismissed() {
           try {
@@ -2285,11 +2328,14 @@
           } catch (_) { return false; }
         }
 
+        const initialPalette = buildEffectivePalette(currentTheme, customColors);
+        const initialIcon = buildIconDataUrl(initialPalette);
+
         const banner = document.createElement('div');
         banner.className = 'pwa-widget-banner glass-strong';
         banner.innerHTML = `
           <div class="pwa-widget-left">
-            <img class="pwa-widget-icon" src="${iconSrc}" alt="${cfg.shortName}" />
+            <img class="pwa-widget-icon" id="pwaWidgetIcon" src="${initialIcon}" alt="${cfg.shortName}" />
             <div class="pwa-widget-text">
               <div class="pwa-widget-title">Install ${cfg.shortName}</div>
               <div class="pwa-widget-sub">${isIOS ? 'Share → Add to Home Screen' : 'Fast standalone web app'}</div>
@@ -2301,6 +2347,8 @@
           </div>
         `;
         document.body.appendChild(banner);
+
+        updateManifestAndMeta(initialPalette);
 
         const showBanner = () => { if (!isDismissed()) banner.classList.add('show'); };
         const hideBanner = () => banner.classList.remove('show');
