@@ -656,7 +656,6 @@
       gap: 18px;
     }
 
-    /* Solid sticky header so scrolled content never bleeds through */
     .modal-header {
       position: sticky;
       top: 0;
@@ -765,7 +764,6 @@
       flex-wrap: wrap;
     }
 
-    /* Balanced 2x2 grid for Movie Suggestions on mobile, 4-across on desktop */
     .suggestions-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -921,7 +919,6 @@
       gap: 10px;
     }
 
-    /* Mobile bottom-sheet style ONLY for Theme Studio, keeping Movie modal full-screen */
     @media (max-width: 540px) {
       #themeModal { align-items: flex-end; padding: 0; }
       #themeModal .modal-sheet {
@@ -1029,6 +1026,77 @@
     }
 
     .bottom-nav button i { font-size: 1.05rem; }
+
+    /* ── PWA INSTALL WIDGET STYLES ── */
+    .pwa-widget-banner {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(130%);
+      z-index: 180;
+      width: min(420px, calc(100vw - 24px));
+      padding: 12px 14px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    @media (min-width: 768px) {
+      .pwa-widget-banner {
+        bottom: 22px;
+        left: auto;
+        right: 22px;
+        transform: translateY(130%);
+      }
+      .pwa-widget-banner.show {
+        transform: translateY(0);
+      }
+    }
+    .pwa-widget-banner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .pwa-widget-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pwa-widget-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .pwa-widget-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .pwa-widget-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pwa-widget-sub {
+      font-size: 0.74rem;
+      opacity: 0.78;
+    }
+    .pwa-widget-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1294,15 +1362,99 @@
       const FETCH_CACHE = new Map();
       const TRACKERS = [
         'udp://tracker.opentrackr.org:1337/announce',
-        'udp://tracker.torrent.eu.org:451/announce',
-        'udp://tracker.dler.org:6969/announce',
         'udp://open.stealth.si:80/announce',
+        'http://tracker.opentrackr.org:1337/announce',
+        'udp://tracker.torrent.eu.org:451/announce',
         'udp://open.demonii.com:1337/announce',
+        'udp://open.tracker.cl:1337/announce',
+        'http://open.tracker.cl:1337/announce',
+        'udp://exodus.desync.com:6969/announce',
+        'udp://tracker.qu.ax:6969/announce',
+        'http://tracker.qu.ax:6969/announce',
+        'udp://tracker-udp.gbitt.info:80/announce',
+        'udp://tracker.theoks.net:6969/announce',
+        'udp://tracker.corpscorp.online:80/announce',
+        'udp://tracker.bittor.pw:1337/announce',
+        'udp://tracker.startwork.cv:1337/announce',
+        'http://tracker.dler.com:6969/announce',
+        'udp://tracker.dler.org:6969/announce',
+        'http://tracker2.dler.org:80/announce',
+        'http://tracker.dler.org:6969/announce',
+        'udp://tracker2.dler.org:80/announce',
+        'udp://explodie.org:6969/announce',
+        'udp://tracker.t-rb.org:6969/announce',
+        'udp://tracker.ixuexi.click:6969/announce',
+        'udp://tracker.edkj.club:6969/announce',
+        'https://tracker.aburaya.live:443/announce',
+        'https://track3r.site:443/announce',
+        'https://t1.hloli.org:443/announce',
+        'http://tracker.edkj.club:6969/announce',
+        'udp://tracker.tryhackx.org:6969/announce',
+        'udp://tracker.peerfect.org:6969/announce',
+        'udp://tracker.opentrackr.com:6969/announce',
+        'udp://tracker.ilibr.org:6969/announce',
+        'udp://mail.segso.net:6969/announce',
+        'udp://retracker01-msk-virt.corbina.net:80/announce',
+        'udp://tracker.ducks.party:1984/announce',
+        'http://tracker.renfei.net:8080/announce',
+        'udp://tracker.nyaa.vc:6969/announce',
+        'udp://tracker.gmi.gd:6969/announce',
+        'udp://t.overflow.biz:6969/announce',
+        'udp://bittorrent-tracker.e-n-c-r-y-p-t.net:1337/announce',
+        'https://tracker.pmman.tech:443/announce',
+        'https://ht.therarbg.to:443/announce',
+        'http://t.overflow.biz:6969/announce',
+        'udp://tracker.wildkat.net:6969/announce',
+        'udp://evan.im:6969/announce',
+        'udp://tracker.004430.xyz:1337/announce',
+        'udp://tr4ck3r.duckdns.org:6969/announce',
+        'https://tracker.nekomi.cn:443/announce',
+        'https://004430.xyz:443/announce',
+        'http://004430.xyz:80/announce',
+        'udp://tracker.skynetcloud.site:6969/announce',
+        'udp://tracker.fnix.net:6969/announce',
+        'udp://tracker.filemail.com:6969/announce',
+        'udp://seedpeer.net:6969/announce',
+        'udp://open.ftorrent.com:443/announce',
+        'udp://ns575949.ip-51-222-82.net:6969/announce',
+        'udp://martin-gebhardt.eu:25/announce',
+        'https://tracker.gcrenwp.top:443/announce',
+        'https://tracker.7471.top:443/announce',
+        'http://tracker.mywaifu.best:6969/announce',
+        'http://tracker.dhitechnical.com:6969/announce',
+        'udp://admin.52ywp.com:6969/announce',
+        'udp://tracker.torrents.observer:80/announce',
+        'udp://tracker.okade.pro:1337/announce',
+        'udp://tracker.nyaa.net:6969/announce',
+        'udp://tracker.evergarden.uk:1914/announce',
+        'udp://tracker.cn.nyaa.net:6969/announce',
+        'udp://tracker.23794.top:6969/announce',
+        'udp://opentracker.lain.moscow:6969/announce',
+        'udp://kolankoalastree.newtrackon.co.nz:1337/announce',
+        'udp://anime-tracker.aruku.kro.kr:8081/announce',
+        'https://tracker.zhuqiy.com:443/announce',
+        'https://tracker.foreverpirates.co:443/announce',
+        'https://tr.nyacat.pw:443/announce',
+        'https://open.ftorrent.com:443/announce',
+        'https://edgev.duckdns.org:443/announce',
+        'http://tracker.zhuqiy.dgj055.icu:80/announce',
+        'http://tracker.okade.pro:1337/announce',
+        'http://tracker.23794.top:6969/announce',
+        'http://tr.nyacat.pw:80/announce',
+        'http://tr.highstar.shop:80/announce',
+        'http://opentracker.lain.moscow:6969/announce',
+        'http://1337.abcvg.info:80/announce',
+        'udp://whybother.torrentonline.cc:42069/announce',
+        'udp://tracker.playground.ru:6969/announce',
+        'udp://tracker.bunk.im:6969/announce',
+        'udp://t2.itrus.su:1212/announce',
+        'udp://t1.itrus.su:1212/announce',
+        'udp://ipv4announce.sktorrent.eu:6969/announce',
+        'udp://archive.torrentonline.cc:42069/announce',
+        'https://t.213891.xyz:443/announce',
         'https://tracker.moeblog.cn:443/announce',
         'udp://open.dstud.io:6969/announce',
-        'udp://tracker.srv00.com:6969/announce',
-        'https://tracker.zhuqiy.com:443/announce',
-        'https://tracker.pmman.tech:443/announce'
+        'udp://tracker.srv00.com:6969/announce'
       ];
 
       /* ==================== THEME SYSTEM — 71 PALETTES ==================== */
@@ -1948,7 +2100,7 @@
               </div>
             </div>
             <div>
-              <h3 style="margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Downloads &amp; Magnet Links (10 Trackers)</h3>
+              <h3 style="margin-bottom:8px;"><i class="fa-solid fa-bolt"></i> Downloads &amp; Magnet Links (${TRACKERS.length} Trackers)</h3>
               <div class="torrent-list">${torrentsHtml || '<p>No torrents available.</p>'}</div>
             </div>
             ${suggHtml}
@@ -1961,7 +2113,7 @@
               if (ok) {
                 const orig = btn.innerHTML;
                 btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
-                showToast('Magnet link copied with 10 trackers!');
+                showToast(`Magnet link copied with ${TRACKERS.length} trackers!`);
                 setTimeout(() => { btn.innerHTML = orig; }, 1600);
               } else {
                 showToast('Could not copy — long-press the Magnet button.');
@@ -2070,6 +2222,127 @@
         document.getElementById('searchInput').focus();
       });
 
+      // ── PWA INSTALL CONFIGURATION & WIDGET PLUGIN ──
+      (function initPWAPlugin() {
+        const cfg = {
+          name: 'HEXGlassFlix — Liquid Glass Movie Hub',
+          shortName: 'HEXGlassFlix',
+          themeColor: '#4b6bfb',
+          backgroundColor: '#0f172a',
+          showDelay: 2500,
+          dismissDays: 7
+        };
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) return;
+
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        const svgIcon = encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${cfg.themeColor}"/><stop offset="100%" stop-color="#67cba0"/></linearGradient></defs>
+            <rect width="100" height="100" rx="22" fill="url(#g)"/>
+            <text x="50%" y="55%" text-anchor="middle" dominant-baseline="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="38" fill="#fff">HF</text>
+          </svg>`
+        );
+        const iconSrc = `data:image/svg+xml;charset=utf-8,${svgIcon}`;
+
+        if (!document.querySelector('link[rel="manifest"]')) {
+          const manifest = {
+            name: cfg.name,
+            short_name: cfg.shortName,
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            theme_color: cfg.themeColor,
+            background_color: cfg.backgroundColor,
+            icons: [
+              { src: iconSrc, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconSrc, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+          document.head.appendChild(link);
+        }
+
+        if (!document.querySelector('meta[name="theme-color"]')) {
+          const meta = document.createElement('meta');
+          meta.name = 'theme-color';
+          meta.content = cfg.themeColor;
+          document.head.appendChild(meta);
+        }
+
+        let deferredPrompt = null;
+        const dismissKey = 'hexglassflix_pwa_dismissed';
+
+        function isDismissed() {
+          try {
+            const ts = parseInt(localStorage.getItem(dismissKey) || '0', 10);
+            return ts && (Date.now() - ts < cfg.dismissDays * 86400000);
+          } catch (_) { return false; }
+        }
+
+        const banner = document.createElement('div');
+        banner.className = 'pwa-widget-banner glass-strong';
+        banner.innerHTML = `
+          <div class="pwa-widget-left">
+            <img class="pwa-widget-icon" src="${iconSrc}" alt="${cfg.shortName}" />
+            <div class="pwa-widget-text">
+              <div class="pwa-widget-title">Install ${cfg.shortName}</div>
+              <div class="pwa-widget-sub">${isIOS ? 'Share → Add to Home Screen' : 'Fast standalone web app'}</div>
+            </div>
+          </div>
+          <div class="pwa-widget-actions">
+            <button class="btn btn-primary" id="pwaInstallBtn" style="padding:7px 12px; font-size:0.8rem;">Install</button>
+            <button class="btn btn-icon" id="pwaDismissBtn" style="width:32px; height:32px;" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        `;
+        document.body.appendChild(banner);
+
+        const showBanner = () => { if (!isDismissed()) banner.classList.add('show'); };
+        const hideBanner = () => banner.classList.remove('show');
+
+        document.getElementById('pwaDismissBtn').addEventListener('click', () => {
+          hideBanner();
+          try { localStorage.setItem(dismissKey, String(Date.now())); } catch (_) {}
+        });
+
+        document.getElementById('pwaInstallBtn').addEventListener('click', async () => {
+          if (isIOS) {
+            showToast('Tap Share, then "Add to Home Screen"');
+            return;
+          }
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (outcome === 'accepted') {
+            hideBanner();
+            showToast('HEXGlassFlix installed!');
+          }
+        });
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          setTimeout(showBanner, cfg.showDelay);
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          hideBanner();
+        });
+
+        if (isIOS) setTimeout(showBanner, cfg.showDelay);
+
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      })();
+
       // ── INIT ──
       updateGreetingCard();
       setInterval(updateGreetingCard, 1000);
@@ -2077,7 +2350,6 @@
       loadMovies(1);
     })();
   </script>
-
 <script>
 // Disable right-click
 document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -2674,6 +2946,5 @@ if (document.addEventListener) {
     });
 }
 </script>
-
 </body>
 </html>
